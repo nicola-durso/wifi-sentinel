@@ -54,7 +54,6 @@ services:
       - POSTGRES_USER=sentinel
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=sentinel_db
-      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY}
     volumes:
       - sentinel-db-data:/var/lib/postgresql/data
     ports:
@@ -73,6 +72,9 @@ services:
       - DB_USER=sentinel
       - DB_PASSWORD=${DB_PASSWORD} 
       - DB_NAME=sentinel_db
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
     depends_on:
       - db
     networks:

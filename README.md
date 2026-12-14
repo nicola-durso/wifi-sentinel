@@ -37,22 +37,32 @@ Il sistema è composto da 5 microservizi containerizzati:
 ## Installazione e Avvio
 
 ### Metodo 1: Avvio dall'archivio ZIP
-L'archivio consegnato contiene già tutti i file di configurazione necessari, incluso il token del bot Telegram.
+L'archivio consegnato contiene i file del progetto. I segreti (token Telegram, password del database, chiave Flask) non sono inclusi: vanno inseriti in un file `.env` locale, mai committato.
 
 1.  Estrarre l'archivio `WiFi-Sentinel.zip`.
 2.  Entrare nella cartella del codice sorgente.
-3.  Avviare il sistema:
+3.  Creare il file `.env` dal modello e compilarlo con i propri valori:
+    ```bash
+    cp .env.example .env
+    ```
+4.  Avviare il sistema:
     ```bash
     docker compose up --build
     ```
 
 ### Metodo 2: Avvio da GitHub
-Se si sceglie di clonare la repository pubblica, mancherà il file delle configurazioni segrete.
+Clonando la repository pubblica mancherà il file `.env` con i segreti, da creare dal modello `.env.example`.
 
 1.  Clonare la repository:
+    ```bash
+    git clone https://github.com/nicola-durso/wifi-sentinel.git
+    cd wifi-sentinel
+    ```
 
-2.  * Recuperare il file `.env` dall'archivio ZIP consegnato.
-    * Copiarlo nella cartella principale del progetto clonato.
+2.  Creare il file `.env` dal modello e compilarlo con i propri valori:
+    ```bash
+    cp .env.example .env
+    ```
 
 3.  Avviare il sistema:
     ```bash
@@ -65,10 +75,8 @@ Se si sceglie di clonare la repository pubblica, mancherà il file delle configu
 Una volta avviati i container, la Dashboard Web è accessibile via browser.
 
 * **URL:** `http://localhost:5000`, oppure l'indirizzo IP della macchina virtuale
-* **Username:** `admin`
-* **Password:** `admin`
 
-*(Nota: Al primo avvio, se il DB è vuoto, lo script di init crea automaticamente questo utente).*
+*(Nota: al primo avvio, l'utente amministratore viene creato solo se `ADMIN_PASSWORD` è impostata nel file `.env` (utente `ADMIN_USERNAME`, di default `admin`). Non esistono credenziali di default.)*
 
 ---
 
@@ -79,8 +87,7 @@ Il sistema utilizza un **Bot Telegram** per le notifiche in tempo reale.
 3.  Si aprirà Telegram: cliccare su **Avvia** per completare il collegamento.
 
 **Bot ufficiale per i test:** `@Sentinel_sapd_bot`
-*Per testare la ricezione notifiche, assicurarsi che il file .env contenga il token del bot telegram corretto.*
-*Il file .env deve essere quello contenuto nel progetto zippato.*
+*Per testare la ricezione notifiche, inserire nel file `.env` locale il token del proprio bot Telegram (creato con BotFather) e il proprio `TELEGRAM_CHAT_ID`. Il token non va mai committato nella repository.*
 
 ---
 
