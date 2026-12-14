@@ -13,7 +13,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "supersecretkey")
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -520,18 +520,24 @@ def init_db():
                 );
             """)
 
-            # CREAZIONE ADMIN DEFAULT
-            cur.execute("SELECT id FROM users WHERE username = 'admin'")
+            # CREAZIONE ADMIN DA VARIABILI D'AMBIENTE
+            # Nessuna credenziale di default nel codice: l'admin viene
+            # creato solo se ADMIN_PASSWORD e' impostata nel file .env.
+            cur.execute("SELECT id FROM users WHERE username = %s", (os.getenv("ADMIN_USERNAME", "admin"),))
             if not cur.fetchone():
-                print("[WEB] Primo avvio: Creazione utente 'admin'...")
-                hashed_pw = generate_password_hash("admin")
-                cur.execute(
-                    "INSERT INTO users (username, password, is_admin) VALUES (%s, %s, %s)",
-                    ('admin', hashed_pw, True)
-                )
-                print("[WEB] Utente 'admin' creato.")
+                admin_password = os.getenv("ADMIN_PASSWORD")
+                if admin_password:
+                    print("Nessun admin trovato. Creazione utente amministratore da ADMIN_PASSWORD...")
+                    hashed_pw = generate_password_hash(admin_password)
+                    cur.execute(
+                        "INSERT INTO users (username, password, is_admin) VALUES (%s, %s, %s)",
+                        (os.getenv("ADMIN_USERNAME", "admin"), hashed_pw, True)
+                    )
+                    print("Utente amministratore creato.")
+                else:
+                    print("ADMIN_PASSWORD non impostata: nessun utente amministratore creato.")
             else:
-                print("[WEB] Utente admin già presente.")
+                print("Utente amministratore gia' presente.")
 
             conn.commit()
             cur.close()
